@@ -25,35 +25,40 @@
     // URL tvojho Web App (Apps Script)
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxmxWs73yhelWum1q1tII7rUnIpDuKyFftFS773251BZVLnCn7Hs7wt9n6EDLPhps5feQ/exec";
 
-    // Funkcia na získanie parametrov z URL stránky
+    // Funkcia na získanie parametrov z URL
     function getQueryParams() {
       const params = {};
-      location.search.substring(1).split("&").forEach(function(pair) {
+      location.search.substring(1).split("&").forEach(pair => {
         const [key, value] = pair.split("=");
         if (key) params[decodeURIComponent(key)] = decodeURIComponent(value || "");
       });
       return params;
     }
 
+    // Kontrola prítomnosti parametrov
     const params = getQueryParams();
-    if (!params.sheet || !params.cell) {
+    if (!params.sheet || !params.cell || params.sheet.trim() === "" || params.cell.trim() === "") {
       document.getElementById("value").textContent = "Chýba parameter sheet alebo cell!";
       document.title = "Chyba";
-    } else {
-      const fetchUrl = `${WEB_APP_URL}?sheet=${encodeURIComponent(params.sheet)}&cell=${encodeURIComponent(params.cell)}`;
-
-      fetch(fetchUrl)
-        .then(res => res.text())
-        .then(value => {
-          document.getElementById("value").textContent = value;
-          document.title = value; // nastaví title tabu
-        })
-        .catch(err => {
-          console.error(err);
-          document.getElementById("value").textContent = "Chyba pri načítaní!";
-          document.title = "Chyba";
-        });
+      throw new Error("Chýbajú parametre sheet alebo cell");
     }
+
+    // Vytvorenie URL pre fetch
+    const fetchUrl = `${WEB_APP_URL}?sheet=${encodeURIComponent(params.sheet)}&cell=${encodeURIComponent(params.cell)}`;
+
+    // Fetch hodnoty bunky z Web App
+    fetch(fetchUrl)
+      .then(res => res.text())
+      .then(value => {
+        console.log("Web App vrátil:", value); // debug log
+        document.getElementById("value").textContent = value;
+        document.title = value; // nastaví tab title
+      })
+      .catch(err => {
+        console.error("Chyba fetch:", err);
+        document.getElementById("value").textContent = "Chyba pri načítaní!";
+        document.title = "Chyba";
+      });
   </script>
 </body>
 </html>
