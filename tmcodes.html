@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <title>Načítavam…</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f0f0f0;
+    }
+    h1 {
+      font-size: 3rem;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <h1 id="value">Načítavam…</h1>
+
+  <script>
+    // URL tvojho Web App (Apps Script)
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwkunRGIRtfWil_F_wX_lTneUjC5RC_MbiYJsqZbV60gILXd3fcYrT5e8E-2DMf8phl/exec";
+
+    // Funkcia na získanie parametrov z URL stránky
+    function getQueryParams() {
+      const params = {};
+      location.search.substring(1).split("&").forEach(function(pair) {
+        const [key, value] = pair.split("=");
+        if (key) params[decodeURIComponent(key)] = decodeURIComponent(value || "");
+      });
+      return params;
+    }
+
+    const params = getQueryParams();
+    if (!params.sheet || !params.cell) {
+      document.getElementById("value").textContent = "Chýba parameter sheet alebo cell!";
+      document.title = "Chyba";
+    } else {
+      const fetchUrl = `${WEB_APP_URL}?sheet=${encodeURIComponent(params.sheet)}&cell=${encodeURIComponent(params.cell)}`;
+
+      fetch(fetchUrl)
+        .then(res => res.text())
+        .then(value => {
+          document.getElementById("value").textContent = value;
+          document.title = value; // nastaví title tabu
+        })
+        .catch(err => {
+          console.error(err);
+          document.getElementById("value").textContent = "Chyba pri načítaní!";
+          document.title = "Chyba";
+        });
+    }
+  </script>
+</body>
+</html>
